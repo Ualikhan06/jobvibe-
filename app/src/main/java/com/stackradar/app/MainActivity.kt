@@ -73,7 +73,7 @@ class MainActivity : AppCompatActivity() {
     private var wasDetailOpen = false
 
     // TODO: Укажите здесь ваши настоящие ФИО перед сдачей курсовой работы
-    private val appAuthors = "Ваше Имя Фамилия"
+    private val appAuthors = "Медетбек Уалихан,Жамалдинов Пархатжан"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val prefs = getSharedPreferences("jobvibe_prefs", MODE_PRIVATE)
@@ -252,7 +252,7 @@ class MainActivity : AppCompatActivity() {
             .setIcon(R.mipmap.ic_launcher)
             .setTitle("О приложении JobVibe")
             .setMessage(
-                "JobVibe (v1.0) — мобильное приложение для поиска вакансий по всему миру, подбора курсов и генерации резюме в формате PDF.\n\n" +
+                "JobVibe (v1.0) — мобильное приложение для поиска вакансий по снг, подбора курсов и генерации резюме в формате PDF.\n\n" +
                     "Авторы: $appAuthors\n" +
                     "Пакет: com.jobvibe.app\n" +
                     "Технологии: Kotlin, XML-разметка, Material 3, ViewBinding, Retrofit 2, OkHttp, Gson, WebView PDF."
