@@ -15,7 +15,7 @@
 - **Асинхронность**: Kotlin Coroutines, StateFlow, ViewModel
 - **Генерация PDF**: Android WebView + PrintManager
 
-----Скрины----
+-----Скрины-----
 <<table>
   <tr>
     <th align="center">Главный экран</th>
