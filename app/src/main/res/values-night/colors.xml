@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="jv_primary">#3B82F6</color>
+    <color name="jv_primary_dark">#0B0D10</color>
+    <color name="jv_primary_soft">#1C2A44</color>
+    <color name="jv_on_primary">#FFFFFF</color>
+
+    <color name="jv_accent_green">#22C55E</color>
+    <color name="jv_accent_green_soft">#132A1E</color>
+
+    <color name="jv_bg">#0B0D10</color>
+    <color name="jv_surface">#16181D</color>
+    <color name="jv_border">#262930</color>
+    <color name="jv_chip_gray">#22252C</color>
+
+    <color name="jv_text_primary">#F5F7FA</color>
+    <color name="jv_text_secondary">#9CA3AF</color>
+    <color name="jv_splash_sub">#93C5FD</color>
+
+    <color name="jv_error">#F87171</color>
+    <color name="jv_error_soft">#2D1618</color>
+</resources>

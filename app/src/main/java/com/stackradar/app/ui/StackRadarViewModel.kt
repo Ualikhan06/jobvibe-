@@ -27,6 +27,9 @@ data class StackRadarUiState(
     val selectedRegion: RegionOption = AppPresets.regions.first(),
     val selectedSort: SortOption = AppPresets.sortOptions.first(),
     val selectedExperienceId: String? = null,
+    val selectedScheduleFilter: String? = null,
+    val selectedEmploymentFilter: String? = null,
+    val selectedMinSalary: Int? = null,
     val totalFound: Int = 0,
     val currentPage: Int = 0,
     val totalPages: Int = 0,
@@ -39,7 +42,10 @@ data class StackRadarUiState(
     val errorMessage: String? = null,
     val lastUpdated: String = "",
     val resumeCompany: String = "Kaspi.kz",
-    val resumeRole: String = ""
+    val resumeRole: String = "",
+    val isSearchScreenOpen: Boolean = false,
+    val searchScreenTitle: String? = null,
+    val vacanciesOfDay: List<VacancyItem> = emptyList()
 )
 
 class StackRadarViewModel : ViewModel() {
@@ -58,6 +64,42 @@ class StackRadarViewModel : ViewModel() {
         _uiState.update { it.copy(stackQuery = query) }
     }
 
+    fun openSearchScreen(initialQuery: String = _uiState.value.stackQuery, title: String? = null) {
+        _uiState.update {
+            it.copy(
+                isSearchScreenOpen = true,
+                searchScreenTitle = title,
+                stackQuery = initialQuery,
+                selectedExperienceId = null
+            )
+        }
+        refreshData()
+    }
+
+    fun openCompanyVacancies(companyName: String, searchQuery: String) {
+        _uiState.update {
+            it.copy(
+                isSearchScreenOpen = true,
+                searchScreenTitle = companyName,
+                stackQuery = searchQuery,
+                selectedExperienceId = null
+            )
+        }
+        refreshData()
+    }
+
+    fun closeSearchScreen() {
+        _uiState.update {
+            it.copy(
+                isSearchScreenOpen = false,
+                searchScreenTitle = null,
+                stackQuery = "",
+                selectedExperienceId = null
+            )
+        }
+        refreshData()
+    }
+
     fun selectRegion(region: RegionOption) {
         _uiState.update { it.copy(selectedRegion = region, selectedExperienceId = null) }
         refreshData()
@@ -71,7 +113,56 @@ class StackRadarViewModel : ViewModel() {
     fun toggleExperienceFilter(experienceId: String?) {
         val next = if (experienceId == null || _uiState.value.selectedExperienceId == experienceId) null else experienceId
         _uiState.update { it.copy(selectedExperienceId = next) }
-        fetchVacanciesPage(page = 0, append = false)
+        refreshData()
+    }
+
+    fun selectScheduleFilter(schedule: String?) {
+        _uiState.update { it.copy(selectedScheduleFilter = schedule) }
+        refreshData()
+    }
+
+    fun selectEmploymentFilter(employment: String?) {
+        _uiState.update { it.copy(selectedEmploymentFilter = employment) }
+        refreshData()
+    }
+
+    fun selectMinSalary(minSalary: Int?) {
+        _uiState.update { it.copy(selectedMinSalary = minSalary) }
+        refreshData()
+    }
+
+    private fun applyExtraFilters(items: List<VacancyItem>, state: StackRadarUiState): List<VacancyItem> {
+        return items.filter { item ->
+            val wf = item.workFormat.orEmpty().lowercase()
+            val matchSchedule = when (state.selectedScheduleFilter) {
+                "remote" -> wf.contains("онлайн") || wf.contains("удалён") || wf.contains("удален")
+                "hybrid" -> wf.contains("гибрид")
+                "office" -> wf.contains("офлайн") || wf.contains("офис") || wf.contains("разъезд") || wf.contains("сменн")
+                else -> true
+            }
+            val titleAndDesc = (item.name + " " + item.descriptionPreview.orEmpty()).lowercase()
+            val matchEmployment = when (state.selectedEmploymentFilter) {
+                "intern" -> titleAndDesc.contains("стаж") || item.experience?.id == "noExperience"
+                "part" -> titleAndDesc.contains("смен") || titleAndDesc.contains("гибк") || titleAndDesc.contains("курьер")
+                "full" -> !titleAndDesc.contains("стажировк")
+                else -> true
+            }
+            val minSal = state.selectedMinSalary
+            val matchSalary = if (minSal == null) {
+                true
+            } else {
+                val top = item.salary?.to ?: item.salary?.from ?: 0
+                val cur = item.salary?.currency?.uppercase()
+                val kztApprox = when (cur) {
+                    "USD" -> top * 480
+                    "EUR" -> top * 520
+                    "RUB", "RUR" -> top * 5
+                    else -> top
+                }
+                kztApprox >= minSal
+            }
+            matchSchedule && matchEmployment && matchSalary
+        }
     }
 
     fun goToNextPage() {
@@ -96,40 +187,37 @@ class StackRadarViewModel : ViewModel() {
 
             try {
                 coroutineScope {
-                    val listDeferred = async {
-                        webRepo.fetchVacanciesPage(
-                            query = query,
-                            region = current.selectedRegion,
-                            experienceId = current.selectedExperienceId,
-                            orderBy = current.selectedSort.id,
-                            page = 0
-                        )
-                    }
-                    val statsDeferred = if (current.selectedRegion.isGlobal) {
+                    val listResponse = webRepo.fetchVacanciesPage(
+                        query = query,
+                        region = current.selectedRegion,
+                        experienceId = current.selectedExperienceId,
+                        orderBy = current.selectedSort.id,
+                        page = 0
+                    )
+                    val buckets = if (current.selectedRegion.isGlobal) {
                         emptyList()
                     } else {
                         AppPresets.experienceLevels.map { (expId, label) ->
-                            async {
-                                val res = runCatching {
-                                    webRepo.fetchVacanciesPage(
-                                        query = query,
-                                        region = current.selectedRegion,
-                                        experienceId = expId,
-                                        orderBy = current.selectedSort.id,
-                                        page = 0
-                                    )
-                                }.getOrNull()
-                                ExperienceBucket(id = expId, label = label, count = res?.found ?: 0)
+                            val cnt = listResponse.items.count { item ->
+                                item.experience?.id == expId ||
+                                    item.experience?.name.orEmpty().contains(label.take(4), ignoreCase = true)
                             }
+                            ExperienceBucket(id = expId, label = label, count = cnt)
                         }
                     }
-
-                    val listResponse = listDeferred.await()
-                    val buckets = statsDeferred.awaitAll()
-                    val totalAll = if (current.selectedExperienceId == null || current.selectedRegion.isGlobal) {
-                        listResponse.found
+                    val filteredItems = applyExtraFilters(listResponse.items, current)
+                    val totalAll = if (current.selectedScheduleFilter != null || current.selectedEmploymentFilter != null || current.selectedMinSalary != null) {
+                        filteredItems.size
                     } else {
-                        buckets.sumOf { it.count }
+                        listResponse.found
+                    }
+
+                    val dayPicks = if (!current.isSearchScreenOpen && query.isBlank()) {
+                        val withSalary = listResponse.items.filter { it.salary != null }
+                        val withoutSalary = listResponse.items.filter { it.salary == null }
+                        (withSalary + withoutSalary).take(8)
+                    } else {
+                        _uiState.value.vacanciesOfDay
                     }
 
                     _uiState.update {
@@ -139,7 +227,8 @@ class StackRadarViewModel : ViewModel() {
                             currentPage = listResponse.page,
                             totalPages = listResponse.pages,
                             experienceStats = buckets,
-                            vacancies = listResponse.items,
+                            vacancies = filteredItems,
+                            vacanciesOfDay = dayPicks,
                             lastUpdated = timeStr
                         )
                     }
@@ -179,9 +268,10 @@ class StackRadarViewModel : ViewModel() {
                     it.copy(
                         isLoading = false,
                         isLoadingMore = false,
+                        totalFound = if (resp.found > 0) resp.found else it.totalFound,
                         currentPage = resp.page,
                         totalPages = resp.pages,
-                        vacancies = if (append) (it.vacancies + resp.items).distinctBy { v -> v.id } else resp.items
+                        vacancies = if (append) (it.vacancies + applyExtraFilters(resp.items, it)).distinctBy { v -> v.id } else applyExtraFilters(resp.items, it)
                     )
                 }
             } catch (e: Exception) {
@@ -198,7 +288,7 @@ class StackRadarViewModel : ViewModel() {
 
     fun openVacancyDetail(vacancyId: String) {
         val item = _uiState.value.vacancies.find { it.id == vacancyId }
-        if (vacancyId.startsWith("rem_")) {
+        if (vacancyId.startsWith("rem_") || vacancyId.startsWith("arb_") || vacancyId.startsWith("kz_")) {
             val detail = VacancyDetailResponse(
                 id = vacancyId,
                 name = item?.name ?: "Remote Job",
@@ -219,7 +309,16 @@ class StackRadarViewModel : ViewModel() {
             _uiState.update { it.copy(isDetailLoading = true) }
             try {
                 val detail = webRepo.fetchVacancyDetailFromWeb(cleanId, item)
-                _uiState.update { it.copy(isDetailLoading = false, selectedVacancyDetail = detail) }
+                _uiState.update { state ->
+                    val updatedList = if (!detail.employer?.name.isNullOrBlank()) {
+                        state.vacancies.map { v ->
+                            if (v.id == vacancyId && v.employer?.name.isNullOrBlank()) {
+                                v.copy(employer = detail.employer)
+                            } else v
+                        }
+                    } else state.vacancies
+                    state.copy(isDetailLoading = false, selectedVacancyDetail = detail, vacancies = updatedList)
+                }
             } catch (_: Exception) {
                 val fallbackDetail = VacancyDetailResponse(
                     id = cleanId,

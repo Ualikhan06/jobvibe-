@@ -58,7 +58,8 @@ data class SalaryInfo(
 
 data class EmployerInfo(
     val id: String? = null,
-    val name: String = ""
+    val name: String = "",
+    val logoUrl: String? = null
 )
 
 data class ExperienceInfo(
@@ -95,15 +96,43 @@ data class LearningPlan(
     val paidResources: List<LearningResource>
 )
 
+data class TopCompany(
+    val name: String,
+    val subtitle: String,
+    val searchQuery: String,
+    val initials: String,
+    val logoUrl: String
+)
+
 object AppPresets {
+    val topCompanies = listOf(
+        TopCompany("Kaspi.kz", "Финтех и e-commerce", "Kaspi", "K", "local://kaspi"),
+        TopCompany("Kolesa Group", "IT-продукты • Алматы", "Kolesa", "KG", "local://kolesa"),
+        TopCompany("Halyk Bank", "Банкинг и технологии", "Halyk", "HB", "local://halyk"),
+        TopCompany("Freedom Holding", "Финтех и инвестиции", "Freedom", "FH", "local://freedom"),
+        TopCompany("Beeline Казахстан", "Телеком и Digital", "Beeline", "B", "local://beeline"),
+        TopCompany("Chocofamily", "E-commerce сервисы", "Choco", "CF", "local://choco"),
+        TopCompany("Jusan Bank", "Финансы и IT", "Jusan", "JB", "local://jusan"),
+        TopCompany("EPAM Kazakhstan", "Международное IT", "EPAM", "EP", "local://epam")
+    )
+
     val regions = listOf(
-        RegionOption("160", "Алматы"),
-        RegionOption("159", "Астана"),
-        RegionOption("40", "Казахстан"),
-        RegionOption("1", "Москва"),
-        RegionOption("2", "Санкт-Петербург"),
-        RegionOption("97", "Узбекистан (Ташкент)"),
-        RegionOption(null, "Все регионы (hh)")
+        RegionOption("160", "Алматы (Казахстан)"),
+        RegionOption("159", "Астана (Казахстан)"),
+        RegionOption("205", "Шымкент (Казахстан)"),
+        RegionOption("153", "Караганда (Казахстан)"),
+        RegionOption("40", "Весь Казахстан"),
+        RegionOption("1", "Москва (Россия)"),
+        RegionOption("2", "Санкт-Петербург (Россия)"),
+        RegionOption("4", "Новосибирск (Россия)"),
+        RegionOption("3", "Екатеринбург (Россия)"),
+        RegionOption("88", "Казань (Россия)"),
+        RegionOption("113", "Вся Россия"),
+        RegionOption("1002", "Минск (Беларусь)"),
+        RegionOption("16", "Вся Беларусь"),
+        RegionOption("97", "Ташкент (Узбекистан)"),
+        RegionOption("2759", "Весь Узбекистан"),
+        RegionOption("48", "Бишкек (Кыргызстан)")
     )
 
     val sortOptions = listOf(
@@ -122,7 +151,7 @@ object AppPresets {
 
     fun getLearningPlan(query: String): LearningPlan {
         val key = query.trim().lowercase()
-        if (key.isEmpty()) {
+        if (key.isEmpty() || key.length < 2 || !key.any { it.isLetterOrDigit() }) {
             return LearningPlan(
                 skills = listOf("Цифровая грамотность", "Деловая переписка", "Английский язык", "Тайм-менеджмент", "Работа с таблицами"),
                 freeResources = listOf(
@@ -137,6 +166,21 @@ object AppPresets {
             )
         }
         return when {
+            key.contains("kaspi") || key.contains("каспи") || key.contains("halyk") || key.contains("халык") ||
+                key.contains("kolesa") || key.contains("колеса") || key.contains("freedom") || key.contains("фридом") ||
+                key.contains("beeline") || key.contains("билайн") || key.contains("choco") || key.contains("чоко") ||
+                key.contains("jusan") || key.contains("жусан") || key.contains("epam") || key.contains("епам") -> LearningPlan(
+                skills = listOf("Kotlin / Android", "Java / Spring Boot", "Python & SQL", "REST API и микросервисы", "Git и CI/CD", "Продуктовая аналитика"),
+                freeResources = listOf(
+                    LearningResource("Документация Kotlin — мобильная разработка", "Официальный учебник и практика", "https://kotlinlang.org/docs/home.html"),
+                    LearningResource("SQLBolt — Интерактивный тренажёр SQL", "Базы данных и запросы для финтеха и IT", "https://sqlbolt.com/"),
+                    LearningResource("Roadmap.sh — Карты IT-профессий", "Планы развития для работы в крупных IT-компаниях", "https://roadmap.sh/")
+                ),
+                paidResources = listOf(
+                    LearningResource("Яндекс Практикум — IT-профессии", "Подготовка к собеседованиям и реальные проекты", "https://practicum.yandex.ru/"),
+                    LearningResource("Coursera — Профессиональные сертификаты", "Курсы от Google, Meta и ведущих университетов", "https://www.coursera.org/")
+                )
+            )
             key.contains("sql") || key.contains("аналит") -> LearningPlan(
                 skills = listOf("SELECT, JOIN, GROUP BY", "Оконные функции", "PostgreSQL / MySQL", "Power BI / Tableau", "Python + Pandas"),
                 freeResources = listOf(

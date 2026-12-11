@@ -1,3 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.StackRadar" parent="android:Theme.Material.Light.NoActionBar" />
+    <style name="Theme.StackRadar" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/jv_primary</item>
+        <item name="colorOnPrimary">@color/jv_on_primary</item>
+        <item name="colorPrimaryContainer">@color/jv_primary_soft</item>
+        <item name="colorOnPrimaryContainer">@color/jv_primary</item>
+        <item name="colorSecondary">@color/jv_accent_green</item>
+        <item name="colorSurface">@color/jv_surface</item>
+        <item name="colorOnSurface">@color/jv_text_primary</item>
+        <item name="android:windowBackground">@color/jv_bg</item>
+        <item name="android:statusBarColor">@color/jv_primary_dark</item>
+    </style>
 </resources>

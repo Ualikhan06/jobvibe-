@@ -1,0 +1,174 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/jv_bg">
+
+    <!-- 1. Основная оболочка приложения -->
+    <RelativeLayout
+        android:id="@+id/mainShell"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:id="@+id/topBar"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_alignParentTop="true"
+            android:background="@color/jv_surface"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="16dp">
+
+            <ImageView
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:contentDescription="JobVibe"
+                android:src="@mipmap/ic_launcher" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:text="JobVibe"
+                android:textColor="@color/jv_text_primary"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <ImageButton
+                android:id="@+id/btnRefresh"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Обновить"
+                android:src="@drawable/ic_refresh"
+                app:tint="@color/jv_text_primary" />
+
+            <ImageButton
+                android:id="@+id/btnAbout"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="О приложении"
+                android:src="@drawable/ic_info"
+                app:tint="@color/jv_text_primary" />
+
+            <ImageButton
+                android:id="@+id/btnLogout"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="Выйти"
+                android:src="@drawable/ic_logout"
+                app:tint="@color/jv_text_primary" />
+        </LinearLayout>
+
+        <View
+            android:id="@+id/topDivider"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_below="@id/topBar"
+            android:background="@color/jv_border" />
+
+        <com.google.android.material.bottomnavigation.BottomNavigationView
+            android:id="@+id/bottomNav"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_alignParentBottom="true"
+            android:background="@color/jv_surface"
+            app:elevation="8dp"
+            app:itemActiveIndicatorStyle="@style/Widget.Material3.BottomNavigationView.ActiveIndicator"
+            app:itemIconTint="@color/jv_primary"
+            app:itemTextColor="@color/jv_text_primary"
+            app:menu="@menu/bottom_nav_menu" />
+
+        <View
+            android:id="@+id/bottomDivider"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_above="@id/bottomNav"
+            android:background="@color/jv_border" />
+
+        <FrameLayout
+            android:id="@+id/tabContainer"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_above="@id/bottomDivider"
+            android:layout_below="@id/topDivider">
+
+            <include
+                android:id="@+id/tabVacancies"
+                layout="@layout/layout_tab_vacancies" />
+
+            <include
+                android:id="@+id/tabLearning"
+                layout="@layout/layout_tab_learning"
+                android:visibility="gone" />
+
+            <include
+                android:id="@+id/tabProfile"
+                layout="@layout/layout_tab_profile"
+                android:visibility="gone" />
+        </FrameLayout>
+    </RelativeLayout>
+
+    <!-- 2. Отдельная страница поиска и вакансий компании -->
+    <include
+        android:id="@+id/searchOverlay"
+        layout="@layout/layout_search_results"
+        android:visibility="gone" />
+
+    <!-- 3. Экран детальной информации о вакансии (поверх поиска и главной) -->
+    <include
+        android:id="@+id/detailOverlay"
+        layout="@layout/layout_vacancy_detail"
+        android:visibility="gone" />
+
+    <!-- 4. Экран авторизации / регистрации -->
+    <include
+        android:id="@+id/authOverlay"
+        layout="@layout/layout_auth"
+        android:visibility="gone" />
+
+    <!-- 5. Стартовый Splash-экран -->
+    <RelativeLayout
+        android:id="@+id/splashOverlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="@color/jv_primary_dark">
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_centerInParent="true"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <ImageView
+                android:layout_width="96dp"
+                android:layout_height="96dp"
+                android:contentDescription="JobVibe Logo"
+                android:src="@mipmap/ic_launcher" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:text="JobVibe"
+                android:textColor="@color/jv_on_primary"
+                android:textSize="30sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="Вакансии • Обучение • Резюме"
+                android:textColor="@color/jv_splash_sub"
+                android:textSize="13sp" />
+        </LinearLayout>
+    </RelativeLayout>
+</FrameLayout>
